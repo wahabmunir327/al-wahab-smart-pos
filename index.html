@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Al Wahab Smart POS</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+    color:#1e293b;
+}
+
+header{
+    background:linear-gradient(135deg,#0f172a,#1e40af);
+    color:white;
+    padding:18px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+header h1{
+    font-size:24px;
+}
+
+header p{
+    color:#cbd5e1;
+    margin-top:5px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+    padding:20px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.stat h3{
+    color:#64748b;
+    font-size:14px;
+}
+
+.stat strong{
+    display:block;
+    font-size:28px;
+    margin-top:10px;
+    color:#1d4ed8;
+}
+
+.main{
+    display:grid;
+    grid-template-columns:1fr 380px;
+    gap:20px;
+}
+
+.products,.cart{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    margin-bottom:10px;
+    font-size:15px;
+}
+
+.product-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:15px;
+    margin-top:15px;
+}
+
+.product{
+    border:1px solid #e2e8f0;
+    padding:15px;
+    border-radius:10px;
+    transition:.2s;
+}
+
+.product:hover{
+    box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+
+.product h4{
+    margin-bottom:8px;
+}
+
+.price{
+    color:#16a34a;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.stock{
+    color:#64748b;
+    margin:8px 0;
+    font-size:13px;
+}
+
+button{
+    border:none;
+    padding:11px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.add{
+    width:100%;
+    background:#2563eb;
+    color:white;
+}
+
+.add:hover{
+    background:#1d4ed8;
+}
+
+.cart-items{
+    max-height:380px;
+    overflow:auto;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    border-bottom:1px solid #e2e8f0;
+    padding:12px 0;
+}
+
+.qty button{
+    padding:4px 9px;
+    background:#e2e8f0;
+    margin:0 3px;
+}
+
+.remove{
+    background:#ef4444;
+    color:white;
+    padding:5px 8px;
+}
+
+.total-box{
+    margin-top:20px;
+    padding-top:15px;
+    border-top:2px solid #e2e8f0;
+}
+
+.total-row{
+    display:flex;
+    justify-content:space-between;
+    margin:10px 0;
+    font-size:16px;
+}
+
+.grand{
+    font-size:22px;
+    font-weight:bold;
+    color:#16a34a;
+}
+
+.checkout{
+    width:100%;
+    margin-top:15px;
+    background:#16a34a;
+    color:white;
+    font-size:17px;
+}
+
+.checkout:hover{
+    background:#15803d;
+}
+
+.secondary{
+    background:#475569;
+    color:white;
+    margin-top:10px;
+    width:100%;
+}
+
+.product-form{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-top:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.add-product{
+    background:#7c3aed;
+    color:white;
+    width:100%;
+}
+
+.history{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-top:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #e2e8f0;
+    text-align:left;
+}
+
+th{
+    background:#f8fafc;
+}
+
+@media(max-width:900px){
+    .main{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:500px){
+    header h1{
+        font-size:20px;
+    }
+
+    .container{
+        padding:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🏪 Al Wahab Smart POS</h1>
+        <p>Al Wahab Plastic Store</p>
+    </div>
+
+    <div>
+        <strong id="currentDate"></strong>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="stats">
+
+<div class="stat">
+<h3>Today's Sales</h3>
+<strong id="todaySales">Rs. 0</strong>
+</div>
+
+<div class="stat">
+<h3>Total Orders</h3>
+<strong id="totalOrders">0</strong>
+</div>
+
+<div class="stat">
+<h3>Products</h3>
+<strong id="totalProducts">0</strong>
+</div>
+
+<div class="stat">
+<h3>Cart Items</h3>
+<strong id="cartCount">0</strong>
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="products">
+
+<div class="section-title">
+<h2>Products</h2>
+</div>
+
+<input type="text" id="searchProduct"
+placeholder="Search product..."
+onkeyup="renderProducts()">
+
+<div class="product-grid" id="productList"></div>
+
+</div>
+
+
+<div class="cart">
+
+<h2>🛒 Current Sale</h2>
+
+<br>
+
+<input type="text"
+id="customerName"
+placeholder="Customer Name (Optional)">
+
+<select id="paymentMethod">
+<option>Cash</option>
+<option>JazzCash</option>
+<option>EasyPaisa</option>
+<option>Bank Transfer</option>
+<option>Credit</option>
+</select>
+
+<div class="cart-items" id="cartItems"></div>
+
+<div class="total-box">
+
+<div class="total-row">
+<span>Subtotal</span>
+<strong id="subtotal">Rs. 0</strong>
+</div>
+
+<div class="total-row">
+<span>Discount</span>
+<input type="number"
+id="discount"
+value="0"
+min="0"
+oninput="updateCart()"
+style="width:120px;margin:0;">
+</div>
+
+<div class="total-row grand">
+<span>Total</span>
+<span id="grandTotal">Rs. 0</span>
+</div>
+
+<button class="checkout"
+onclick="checkout()">
+✓ Complete Sale
+</button>
+
+<button class="secondary"
+onclick="clearCart()">
+Clear Cart
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="product-form">
+
+<h2>➕ Add New Product</h2>
+
+<br>
+
+<input id="productName"
+placeholder="Product Name">
+
+<input id="productPrice"
+type="number"
+placeholder="Price">
+
+<input id="productStock"
+type="number"
+placeholder="Stock Quantity">
+
+<button class="add-product"
+onclick="addProduct()">
+Add Product
+</button>
+
+</div>
+
+
+<div class="history">
+
+<div class="section-title">
+<h2>📊 Recent Sales</h2>
+
+<button onclick="clearSales()"
+style="background:#dc2626;color:white;">
+Clear History
+</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Customer</th>
+<th>Items</th>
+<th>Payment</th>
+<th>Total</th>
+</tr>
+</thead>
+
+<tbody id="salesHistory"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+let products =
+JSON.parse(localStorage.getItem("products")) || [
+
+{name:"Plastic Bucket",price:350,stock:20},
+{name:"Plastic Mug",price:120,stock:30},
+{name:"Food Container",price:450,stock:15},
+{name:"Bowl Set",price:600,stock:10},
+{name:"Plastic Chair",price:1800,stock:8}
+
+];
+
+let cart =
+JSON.parse(localStorage.getItem("cart")) || [];
+
+let sales =
+JSON.parse(localStorage.getItem("sales")) || [];
+
+
+function saveData(){
+
+localStorage.setItem(
+"products",
+JSON.stringify(products)
+);
+
+localStorage.setItem(
+"cart",
+JSON.stringify(cart)
+);
+
+localStorage.setItem(
+"sales",
+JSON.stringify(sales)
+);
+
+}
+
+
+function formatMoney(number){
+
+return "Rs. " +
+Number(number).toLocaleString();
+
+}
+
+
+function renderProducts(){
+
+let search =
+document
+.getElementById("searchProduct")
+.value
+.toLowerCase();
+
+let html = "";
+
+products
+.filter(product =>
+product.name
+.toLowerCase()
+.includes(search)
+)
+
+.forEach(product => {
+
+html += `
+
+<div class="product">
+
+<h4>${product.name}</h4>
+
+<div class="price">
+${formatMoney(product.price)}
+</div>
+
+<div class="stock">
+Stock: ${product.stock}
+</div>
+
+<button
+class="add"
+onclick="addToCart(${product.id || products.indexOf(product)})">
+
+Add to Cart
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document
+.getElementById("productList")
+.innerHTML = html;
+
+}
+
+
+function addToCart(index){
+
+let product = products[index];
+
+if(product.stock <= 0){
+
+alert("Product out of stock!");
+
+return;
+
+}
+
+let existing =
+cart.find(item =>
+item.index === index
+);
+
+if(existing){
+
+if(existing.qty < product.stock){
+
+existing.qty++;
+
+}
+
+}
+
+else{
+
+cart.push({
+
+index:index,
+name:product.name,
+price:product.price,
+qty:1
+
+});
+
+}
+
+saveData();
+
+updateCart();
+
+}
+
+
+function updateCart(){
+
+let html = "";
+
+let subtotal = 0;
+
+let totalItems = 0;
+
+
+cart.forEach((item,i)=>{
+
+let itemTotal =
+item.price * item.qty;
+
+subtotal += itemTotal;
+
+totalItems += item.qty;
+
+
+html += `
+
+<div class="cart-item">
+
+<div>
+
+<strong>${item.name}</strong>
+
+<br>
+
+${formatMoney(item.price)}
+
+</div>
+
+<div class="qty">
+
+<button
+onclick="changeQty(${i},-1)">
+-
+</button>
+
+${item.qty}
+
+<button
+onclick="changeQty(${i},1)">
++
+</button>
+
+<button
+class="remove"
+onclick="removeItem(${i})">
+×
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+
+let discount =
+Number(
+document
+.getElementById("discount")
+.value
+) || 0;
+
+
+let total =
+subtotal - discount;
+
+if(total < 0) total = 0;
+
+
+document
+.getElementById("cartItems")
+.innerHTML =
+html ||
+"<p style='color:#64748b;margin-top:20px;'>Cart is empty</p>";
+
+
+document
+.getElementById("subtotal")
+.innerText =
+formatMoney(subtotal);
+
+
+document
+.getElementById("grandTotal")
+.innerText =
+formatMoney(total);
+
+
+document
+.getElementById("cartCount")
+.innerText =
+totalItems;
+
+
+saveData();
+
+}
+
+
+function changeQty(i,change){
+
+let item = cart[i];
+
+let product =
+products[item.index];
+
+
+if(change === 1 &&
+item.qty >= product.stock){
+
+alert("Not enough stock!");
+
+return;
+
+}
+
+
+item.qty += change;
+
+
+if(item.qty <= 0){
+
+cart.splice(i,1);
+
+}
+
+
+updateCart();
+
+}
+
+
+function removeItem(i){
+
+cart.splice(i,1);
+
+updateCart();
+
+}
+
+
+function clearCart(){
+
+if(confirm("Clear current cart?")){
+
+cart = [];
+
+document
+.getElementById("discount")
+.value = 0;
+
+updateCart();
+
+}
+
+}
+
+
+function checkout(){
+
+if(cart.length === 0){
+
+alert("Cart is empty!");
+
+return;
+
+}
+
+
+let subtotal = 0;
+
+cart.forEach(item => {
+
+subtotal +=
+item.price * item.qty;
+
+});
+
+
+let discount =
+Number(
+document
+.getElementById("discount")
+.value
+) || 0;
+
+
+let total =
+subtotal - discount;
+
+
+cart.forEach(item => {
+
+products[item.index].stock -=
+item.qty;
+
+});
+
+
+let customer =
+document
+.getElementById("customerName")
+.value || "Walk-in Customer";
+
+
+let payment =
+document
+.getElementById("paymentMethod")
+.value;
+
+
+let sale = {
+
+date:new Date()
+.toLocaleString(),
+
+customer:customer,
+
+items:cart
+.map(item =>
+item.name +
+" x" +
+item.qty
+)
+.join(", "),
+
+payment:payment,
+
+total:total
+
+};
+
+
+sales.unshift(sale);
+
+
+cart = [];
+
+
+document
+.getElementById("customerName")
+.value = "";
+
+
+document
+.getElementById("discount")
+.value = 0;
+
+
+saveData();
+
+
+renderProducts();
+
+updateCart();
+
+renderSales();
+
+updateStats();
+
+
+alert(
+"Sale completed successfully!\n\n" +
+formatMoney(total)
+);
+
+}
+
+
+function addProduct(){
+
+let name =
+document
+.getElementById("productName")
+.value;
+
+let price =
+Number(
+document
+.getElementById("productPrice")
+.value
+);
+
+let stock =
+Number(
+document
+.getElementById("productStock")
+.value
+);
+
+
+if(!name || !price){
+
+alert(
+"Please enter product name and price"
+);
+
+return;
+
+}
+
+
+products.push({
+
+name:name,
+price:price,
+stock:stock || 0
+
+});
+
+
+document
+.getElementById("productName")
+.value = "";
+
+document
+.getElementById("productPrice")
+.value = "";
+
+document
+.getElementById("productStock")
+.value = "";
+
+
+saveData();
+
+renderProducts();
+
+updateStats();
+
+}
+
+
+function renderSales(){
+
+let html = "";
+
+
+sales.slice(0,20)
+.forEach(sale => {
+
+html += `
+
+<tr>
+
+<td>${sale.date}</td>
+
+<td>${sale.customer}</td>
+
+<td>${sale.items}</td>
+
+<td>${sale.payment}</td>
+
+<td>${formatMoney(sale.total)}</td>
+
+</tr>
+
+`;
+
+});
+
+
+document
+.getElementById("salesHistory")
+.innerHTML =
+html ||
+"<tr><td colspan='5'>No sales yet</td></tr>";
+
+}
+
+
+function updateStats(){
+
+let today = new Date()
+.toLocaleDateString();
+
+let todaySales = 0;
+
+
+sales.forEach(sale => {
+
+if(
+sale.date.includes(today)
+){
+
+todaySales +=
+Number(sale.total);
+
+}
+
+});
+
+
+document
+.getElementById("todaySales")
+.innerText =
+formatMoney(todaySales);
+
+
+document
+.getElementById("totalOrders")
+.innerText =
+sales.length;
+
+
+document
+.getElementById("totalProducts")
+.innerText =
+products.length;
+
+}
+
+
+function clearSales(){
+
+if(
+confirm(
+"Delete all sales history?"
+)
+){
+
+sales = [];
+
+saveData();
+
+renderSales();
+
+updateStats();
+
+}
+
+}
+
+
+document
+.getElementById("currentDate")
+.innerText =
+new Date()
+.toLocaleString();
+
+
+renderProducts();
+
+updateCart();
+
+renderSales();
+
+updateStats();
+
+</script>
+
+</body>
+</html>
